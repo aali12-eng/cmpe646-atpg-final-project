@@ -1,0 +1,196 @@
+
+                             Synopsys TestMAX (TM) 
+                                  TetraMAX (R)
+
+               Version R-2020.09-SP3 for linux64 - Jan 13, 2021  
+
+                    Copyright (c) 1996 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+
+
+ Tcl mode is on by default. Use -notcl to run in native mode.
+ Executing startup file "/umbc/software/synopsys/txs/R-2020.09-SP3/admin/setup/tmaxtcl.rc".
+# Part 2-a: full scan, ONE scan chain (534 S_DFFX1) - deterministic ATPG
+set NETLIST ../netlists/circuit_scan1.v
+../netlists/circuit_scan1.v
+set FF_TYPE {S_DFFX1}
+S_DFFX1
+source common_setup.tcl
+ Begin reading netlist ( ../lib/mylib.v )...
+ End parsing Verilog file ../lib/mylib.v with 0 errors.
+ End reading netlist: #modules=46, top=udp_rslat, #lines=1689, CPU_time=0.00 sec, Memory=0MB
+ Begin reading netlist ( ../netlists/circuit_scan1.v )...
+ End parsing Verilog file ../netlists/circuit_scan1.v with 0 errors.
+ End reading netlist: #modules=1, top=CUT, #lines=10760, CPU_time=0.01 sec, Memory=4MB
+ ------------------------------------------------------------------------------
+ Begin build model for topcut = CUT ...
+ ------------------------------------------------------------------------------
+ There were 4382 primitives and 534 faultable pins removed during model optimizations
+ Warning: Rule B8 (unconnected module input pin) was violated 2 times.
+ Warning: Rule B9 (undriven module internal net) was violated 1 times.
+ Warning: Rule N23 (inconsistent UDP) was violated 1 times.
+ End build model: #primitives=12523, CPU_time=0.01 sec, Memory=5MB
+ ------------------------------------------------------------------------------
+ Begin learning analyses...
+ End learning analyses, total learning CPU time=0.03 sec.
+ ------------------------------------------------------------------------------
+ 5340 faults were added to nofault list.
+add_scan_chains chain1 SI SO
+add_pi_constraints 0 SI
+add_scan_enables 1 SE
+add_pi_constraints 0 SE
+run_drc
+ ------------------------------------------------------------------------------
+ Begin scan design rules checking...
+ ------------------------------------------------------------------------------
+ Begin simulating test protocol procedures...
+ Test protocol simulation completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin scan chain operation checking...
+ Chain chain1 successfully traced with 534 scan_cells.
+ Scan chain operation checking completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin clock rules checking...
+ Clock rules checking completed, CPU time=0.00 sec.
+ Performing clock grouping analysis for 1 clock.
+ Clock grouping results: #pairs=0, #groups=0, #serial_pairs=0, #disturbed_pairs=0, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin nonscan rules checking...
+ Nonscan cell summary: #DFF=0  #DLAT=0  #RAM_outs=0  tla_usage_type=none
+ Nonscan rules checking completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin DRC dependent learning...
+ Fast-sequential depth results: control=0(0), observe=0(0), detect=0(0), CPU time=0.00 sec
+ DRC dependent learning completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ DRC Summary Report
+ ------------------------------------------------------------------------------
+ No violations occurred during DRC process.
+ Design rules checking was successful, total CPU time=0.01 sec.
+ ------------------------------------------------------------------------------
+catch {report_scan_chains}
+ chain             group  length  input_pin           output_pin
+ ----------------  -----  ------  ------------------  ------------------
+ chain1            sg0       534  SI                  SO                
+0
+set_faults -model stuck
+add_faults -all
+ 49004 faults were added to fault list.
+report_summaries faults
+     Uncollapsed Stuck Fault Summary Report
+ -----------------------------------------------
+ fault class                     code   #faults
+ ------------------------------  ----  ---------
+ Detected                         DT         11
+ Possibly detected                PT          0
+ Undetectable                     UD        130
+ ATPG untestable                  AU          0
+ Not detected                     ND      48863
+ -----------------------------------------------
+ total faults                             49004
+ test coverage                             0.02%
+ -----------------------------------------------
+set t0 [clock milliseconds]
+1795705879938
+run_atpg -auto_compression
+ 
+ ***********************************************************
+ *  NOTICE:  The following DRC violations were previously  *
+ *  encountered. The presence of these violations is an    *
+ *  indicator that it is possible that the ATPG patterns   *
+ *  created during this process may fail in simulation.    *
+ *                                                         *
+ *  Rules:  N23                                            *
+ ***********************************************************
+ ATPG performed for stuck fault model using internal pattern source.
+ ----------------------------------------------------------
+ #patterns     #faults     #ATPG faults  test      process
+ stored     detect/active  red/au/abort  coverage  CPU time
+ ---------  -------------  ------------  --------  --------
+ Begin deterministic ATPG: #uncollapsed_faults=48863, abort_limit=10...
+ 32          44916   3902        17/0/0    92.01%      0.07
+ Local redundancy analysis results: #redundant_faults=287, CPU_time=0.00 sec
+ 64           2144    965        26/0/0    97.99%      0.11
+ 94            589    348        39/0/1    99.28%      0.13
+ 122           135    115        76/0/1    99.76%      0.15
+ Untestable analysis results: #faults=56, #UR_faults=38, #AU_faults=0, #aborted=1, #inferred=1/3, time=0.00 sec
+ 137            18      2        76/0/2   100.00%      0.16
+ 
+     Uncollapsed Stuck Fault Summary Report
+ -----------------------------------------------
+ fault class                     code   #faults
+ ------------------------------  ----  ---------
+ Detected                         DT      47813
+ Possibly detected                PT          0
+ Undetectable                     UD       1189
+ ATPG untestable                  AU          0
+ Not detected                     ND          2
+ -----------------------------------------------
+ total faults                             49004
+ test coverage                           100.00%
+ -----------------------------------------------
+            Pattern Summary Report
+ -----------------------------------------------
+ #internal patterns                         137
+     #basic_scan patterns                   137
+ -----------------------------------------------
+            CPU Usage Summary Report
+ -----------------------------------------------
+ Total CPU time                            0.16
+ -----------------------------------------------
+set t1 [clock milliseconds]
+1795705880111
+echo "WALL_CLOCK_ATPG_SECONDS [format %.2f [expr {($t1 - $t0) / 1000.0}]]"
+WALL_CLOCK_ATPG_SECONDS 0.17
+catch {report_summaries}
+     Uncollapsed Stuck Fault Summary Report
+ -----------------------------------------------
+ fault class                     code   #faults
+ ------------------------------  ----  ---------
+ Detected                         DT      47813
+ Possibly detected                PT          0
+ Undetectable                     UD       1189
+ ATPG untestable                  AU          0
+ Not detected                     ND          2
+ -----------------------------------------------
+ total faults                             49004
+ test coverage                           100.00%
+ -----------------------------------------------
+            Pattern Summary Report
+ -----------------------------------------------
+ #internal patterns                         137
+     #basic_scan patterns                   137
+ -----------------------------------------------
+0
+catch {report_summaries cpu_usage}
+            CPU Usage Summary Report
+ -----------------------------------------------
+ Read netlist CPU time                     0.02
+ Model build CPU time                      0.04
+ DRC CPU time                              0.01
+ ATPG CPU time                             0.16
+ Pattern compression CPU time              0.00
+ Fault Sim CPU time                        0.00
+ Good Sim CPU time                         0.00
+ Diagnosis CPU time                        0.00
+ Analyses CPU time                         0.00
+ Write pattern CPU time                    0.00
+ Total session CPU time                    0.23
+ -----------------------------------------------
+0
+catch {report_patterns -summary}
+            Pattern Summary Report
+ -----------------------------------------------
+ #internal patterns                         137
+     #basic_scan patterns                   137
+ -----------------------------------------------
+0
+write_patterns ../patterns/p2a.stil -format stil -replace
+ Patterns written reference 549 V statements, generating 74103 test cycles
+ End writing file 'p2a.stil' with 137 patterns, File_size = 219509, CPU_time = 0.0 sec.
+write_faults ../results/part2/p2a_faults_all.txt -all -replace
+ Write faults completed: 49004 faults were written into file "../results/part2/p2a_faults_all.txt".
+exit -force

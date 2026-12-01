@@ -1,0 +1,24 @@
+../patterns/p2_rand30.stil: 41 random patterns, scan (1 chain(s), 534 cells), 82 PIs (constrained {'SE': '0', 'SI': '0'}, clocks ['CK']), seed 230
+wrote p2_rand30.tcl
+2026-11-26 10:16:34 start p2_rand30
+2026-11-26 10:16:49 done  p2_rand30 (exit 0)
+../patterns/p2_rand50.stil: 69 random patterns, scan (1 chain(s), 534 cells), 82 PIs (constrained {'SE': '0', 'SI': '0'}, clocks ['CK']), seed 250
+wrote p2_rand50.tcl
+2026-11-26 10:16:49 start p2_rand50
+2026-11-26 10:17:32 done  p2_rand50 (exit 0)
+../patterns/p2_rand80.stil: 110 random patterns, scan (1 chain(s), 534 cells), 82 PIs (constrained {'SE': '0', 'SI': '0'}, clocks ['CK']), seed 280
+wrote p2_rand80.tcl
+2026-11-26 10:17:32 start p2_rand80
+2026-11-26 10:18:15 done  p2_rand80 (exit 0)
+../patterns/p3_rand30.stil: 40 random patterns, scan (10 chain(s), 534 cells), 91 PIs (constrained {'SE': '0', 'SI1': '0', 'SI2': '0', 'SI3': '0', 'SI4': '0', 'SI5': '0', 'SI6': '0', 'SI7': '0', 'SI8': '0', 'SI9': '0', 'SI10': '0'}, clocks ['CK']), seed 330
+wrote p3_rand30.tcl
+2026-11-26 10:18:15 start p3_rand30
+2026-11-26 10:18:57 done  p3_rand30 (exit 0)
+../patterns/p3_rand50.stil: 67 random patterns, scan (10 chain(s), 534 cells), 91 PIs (constrained {'SE': '0', 'SI1': '0', 'SI2': '0', 'SI3': '0', 'SI4': '0', 'SI5': '0', 'SI6': '0', 'SI7': '0', 'SI8': '0', 'SI9': '0', 'SI10': '0'}, clocks ['CK']), seed 350
+wrote p3_rand50.tcl
+2026-11-26 10:18:57 start p3_rand50
+2026-11-26 10:19:40 done  p3_rand50 (exit 0)
+../patterns/p3_rand80.stil: 106 random patterns, scan (10 chain(s), 534 cells), 91 PIs (constrained {'SE': '0', 'SI1': '0', 'SI2': '0', 'SI3': '0', 'SI4': '0', 'SI5': '0', 'SI6': '0', 'SI7': '0', 'SI8': '0', 'SI9': '0', 'SI10': '0'}, clocks ['CK']), seed 380
+wrote p3_rand80.tcl
+2026-11-26 10:19:40 start p3_rand80
+2026-11-26 10:20:22 done  p3_rand80 (exit 0)

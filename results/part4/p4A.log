@@ -1,0 +1,383 @@
+
+                             Synopsys TestMAX (TM) 
+                                  TetraMAX (R)
+
+               Version R-2020.09-SP3 for linux64 - Jan 13, 2021  
+
+                    Copyright (c) 1996 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+
+
+ Tcl mode is on by default. Use -notcl to run in native mode.
+ Executing startup file "/umbc/software/synopsys/txs/R-2020.09-SP3/admin/setup/tmaxtcl.rc".
+# Part 4 (first 30%): partial scan, 160 random flip-flops in one chain - ATPG
+set NETLIST ../netlists/circuit_pscanA.v
+../netlists/circuit_pscanA.v
+set FF_TYPE {S_DFFX1}
+S_DFFX1
+source common_setup.tcl
+ Begin reading netlist ( ../lib/mylib.v )...
+ End parsing Verilog file ../lib/mylib.v with 0 errors.
+ End reading netlist: #modules=46, top=udp_rslat, #lines=1689, CPU_time=0.00 sec, Memory=0MB
+ Begin reading netlist ( ../netlists/circuit_pscanA.v )...
+ End parsing Verilog file ../netlists/circuit_pscanA.v with 0 errors.
+ End reading netlist: #modules=1, top=CUT, #lines=10760, CPU_time=0.01 sec, Memory=4MB
+ ------------------------------------------------------------------------------
+ Begin build model for topcut = CUT ...
+ ------------------------------------------------------------------------------
+ There were 4163 primitives and 601 faultable pins removed during model optimizations
+ Warning: Rule B8 (unconnected module input pin) was violated 2 times.
+ Warning: Rule B9 (undriven module internal net) was violated 2 times.
+ Warning: Rule N23 (inconsistent UDP) was violated 1 times.
+ End build model: #primitives=11618, CPU_time=0.01 sec, Memory=5MB
+ ------------------------------------------------------------------------------
+ Begin learning analyses...
+ End learning analyses, total learning CPU time=0.03 sec.
+ ------------------------------------------------------------------------------
+ 1600 faults were added to nofault list.
+add_nofaults -module DFFX1   ;# the non-scan flip-flops of partial scan
+ 2226 faults were added to nofault list.
+add_scan_chains chain1 SI SO
+add_pi_constraints 0 SI
+add_scan_enables 1 SE
+add_pi_constraints 0 SE
+run_drc
+ ------------------------------------------------------------------------------
+ Begin scan design rules checking...
+ ------------------------------------------------------------------------------
+ Begin simulating test protocol procedures...
+ Nonscan cell constant value results: #constant0 = 2, #constant1 = 0
+ Nonscan cell load value results    : #load0 = 2, #load1 = 0
+ Test protocol simulation completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin scan chain operation checking...
+ Chain chain1 successfully traced with 160 scan_cells.
+ 7 shadow cells (includes 7 parallel shadows) have been identified.
+ Warning: Rule S19 (nonscan cell disturb) was violated 362 times.
+ Scan chain operation checking completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin clock rules checking...
+ Clock rules checking completed, CPU time=0.00 sec.
+ Performing clock grouping analysis for 1 clock.
+ Clock grouping results: #pairs=0, #groups=0, #serial_pairs=0, #disturbed_pairs=0, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin nonscan rules checking...
+ Nonscan cell summary: #DFF=364  #DLAT=0  #RAM_outs=0  tla_usage_type=none
+ Nonscan behavior:  #C0=2  #LE=362
+ Nonscan rules checking completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ Begin DRC dependent learning...
+ Fast-sequential depth results: control=13(11045), observe=3(10672), detect=15(3813), CPU time=0.00 sec
+ DRC dependent learning completed, CPU time=0.00 sec.
+ ------------------------------------------------------------------------------
+ DRC Summary Report
+ ------------------------------------------------------------------------------
+ Warning: Rule S19 (nonscan cell disturb) was violated 362 times.
+ There were 362 violations that occurred during DRC process.
+ Design rules checking was successful, total CPU time=0.01 sec.
+ ------------------------------------------------------------------------------
+catch {report_scan_chains}
+ chain             group  length  input_pin           output_pin
+ ----------------  -----  ------  ------------------  ------------------
+ chain1            sg0       160  SI                  SO                
+0
+set_faults -model stuck
+add_faults -all
+ 48888 faults were added to fault list.
+report_summaries faults
+     Uncollapsed Stuck Fault Summary Report
+ -----------------------------------------------
+ fault class                     code   #faults
+ ------------------------------  ----  ---------
+ Detected                         DT         11
+ Possibly detected                PT          0
+ Undetectable                     UD        626
+ ATPG untestable                  AU      31859
+ Not detected                     ND      16392
+ -----------------------------------------------
+ total faults                             48888
+ test coverage                             0.02%
+ -----------------------------------------------
+set_atpg -capture_cycles 10 -full_seq_atpg -full_seq_time {10 1800}   ;# sequential ATPG for the non-scan cells
+set t0 [clock milliseconds]
+1795705965054
+run_atpg
+ ***********************************************************
+ *  NOTICE:  The following DRC violations were previously  *
+ *  encountered. The presence of these violations is an    *
+ *  indicator that it is possible that the ATPG patterns   *
+ *  created during this process may fail in simulation.    *
+ *                                                         *
+ *  Rules:  N23                                            *
+ ***********************************************************
+ ATPG performed for stuck fault model using internal pattern source.
+ ----------------------------------------------------------
+ #patterns     #faults     #ATPG faults  test      process
+ stored     detect/active  red/au/abort  coverage  CPU time
+ ---------  -------------  ------------  --------  --------
+ Begin deterministic ATPG: #uncollapsed_faults=48251, abort_limit=10...
+ 27          11635   4704         5/9/0    24.50%      0.01
+ 53           1228   3406       14/36/2    27.07%      0.02
+ 74            352   2687      29/115/3    27.88%      0.03
+ 96            245   1505      65/255/4    28.43%      0.04
+ 119            92    435     98/437/15    28.67%      0.07
+ 133            69     47    126/598/22    28.84%      0.09
+ Begin fast-seq ATPG: #uncollapsed_faults=32470, abort_limit=10, depth=10...
+ 134          1054  31416         0/0/1    31.28%      0.11
+ 135           222  31194         0/0/4    31.82%      0.12
+ 136           249  30945         0/0/4    32.34%      0.13
+ 137           177  30768         0/0/8    32.73%      0.15
+ 138           277  30491         0/0/8    33.31%      0.16
+ 139            93  30398         0/0/8    33.50%      0.18
+ 140          1837  28561         0/0/8    37.69%      0.21
+ Warning: Fast sequential simulation required 10 passes to stabilize. (M383)
+ 141          1403  27158        0/0/19    40.68%      0.24
+ 142           219  26939        0/0/31    41.20%      0.26
+ 143            22  26917        0/0/31    41.26%      0.27
+ 144            72  26799       1/5/246    41.42%      0.42
+ 145           106  26693       1/5/246    41.65%      0.43
+ 146            55  26638       1/5/247    41.77%      0.44
+ 147            16  26622       1/5/247    41.80%      0.45
+ 148           144  26478       1/5/247    42.13%      0.46
+ 149           118  26360       1/5/254    42.36%      0.48
+ 150            22  26338       1/5/254    42.41%      0.49
+ 151            84  26254       1/5/254    42.58%      0.50
+ 152            47  26207       1/5/254    42.69%      0.51
+ 153            83  26124       1/5/256    42.90%      0.52
+ 154            43  26081       1/5/298    42.99%      0.55
+ 155            52  26029       1/5/298    43.09%      0.56
+ 156           132  25897       1/5/330    43.38%      0.59
+ 157           138  25753       1/7/381    43.64%      0.62
+ 158            83  25633      1/11/381    43.81%      0.63
+ 159            78  25555      1/11/381    43.97%      0.64
+ 160           126  25427      1/13/424    44.24%      0.68
+ 161            83  25344      1/13/425    44.40%      0.69
+ 162           198  25104      1/18/438    44.83%      0.71
+ 163            78  25025      1/19/642    45.02%      0.78
+ 164           325  24700      1/19/664    45.61%      0.81
+ 165           168  24434      3/33/803    46.01%      0.88
+ 166             3  24426      4/35/908    46.02%      0.93
+ 167            38  24152     4/66/1026    46.10%      0.99
+ 168            67  24085     4/66/1029    46.24%      1.00
+ 169           243  23842     4/66/1048    46.81%      1.04
+ 170           157  23670     4/70/1056    47.14%      1.06
+ 171           118  23519     4/73/1056    47.39%      1.07
+ 172            26  23493     4/73/1057    47.44%      1.08
+ 173           372  23121     4/73/1061    48.23%      1.10
+ 174           113  23008     4/73/1062    48.47%      1.12
+ 175            33  22975     4/73/1073    48.54%      1.13
+ 176            37  22938     4/73/1082    48.61%      1.15
+ 177           292  22646     4/73/1088    49.25%      1.16
+ 178            31  22611     4/76/1100    49.32%      1.18
+ 179             1  22598     4/82/1111    49.32%      1.19
+ 180            32  22566     4/82/1112    49.39%      1.20
+ 181            53  22513     4/82/1112    49.47%      1.21
+ 182             2  22511     4/82/1112    49.48%      1.23
+ 183            44  22467     4/82/1112    49.58%      1.24
+ 184             0  22467     4/82/1116    49.58%      1.25
+ 185            28  22439     4/82/1116    49.65%      1.26
+ 186            90  22349     4/82/1116    49.83%      1.28
+ 187           105  22244     4/82/1130    50.05%      1.29
+ 188            19  22225     4/82/1130    50.08%      1.31
+ 189             4  22221     4/82/1132    50.09%      1.32
+ 190            27  22194     4/82/1150    50.14%      1.34
+ 191             3  22191     4/82/1150    50.15%      1.35
+ 192            76  22109     4/85/1190    50.30%      1.37
+ 193            15  22094     4/85/1196    50.33%      1.39
+ 194             0  22084     4/91/1237    50.34%      1.41
+ 195            24  22060     4/91/1292    50.39%      1.44
+ 196            26  22034     4/91/1292    50.44%      1.45
+ 197             2  22032     4/91/1292    50.45%      1.46
+ 198            17  22015     4/91/1300    50.49%      1.47
+ 199            17  21998     4/91/1300    50.52%      1.48
+ 200            43  21955     4/91/1305    50.61%      1.49
+ 201             3  21952     4/91/1305    50.62%      1.50
+ 202            83  21865     4/94/1308    50.79%      1.52
+ 203           142  21723     4/94/1308    51.10%      1.53
+ Warning: Fast sequential simulation required 10 passes to stabilize. (M383)
+ 204            17  21706     4/94/1312    51.13%      1.55
+ 205             1  21686     4/96/1312    51.14%      1.56
+ 206             4  21620    4/107/1370    51.14%      1.60
+ 207            38  21439    4/124/1401    51.22%      1.62
+ 208            84  21355    4/124/1408    51.46%      1.64
+ 209             1  21354    4/124/1408    51.46%      1.65
+ 210           246  21107    5/124/1496    52.06%      1.71
+ 211            85  21022    5/124/1497    52.26%      1.72
+ 212            21  20977    5/140/1927    52.29%      1.94
+ 213             5  20972    5/140/1927    52.30%      1.96
+ 214            11  20958    5/141/2022    52.33%      2.00
+ 215            45  20913    5/141/2042    52.43%      2.02
+ 216            18  20757    6/163/2290    52.48%      2.12
+ 217             3  20754    6/163/2290    52.49%      2.13
+ 218             2  20752    6/163/2290    52.49%      2.14
+ 219             6  20690    6/181/2392    52.52%      2.19
+ 220           104  20586    6/181/2392    52.73%      2.21
+ 221            89  20497    6/181/2392    52.91%      2.22
+ 222            15  20482    6/181/2520    52.97%      2.29
+ 223             7  20472    6/182/2551    52.99%      2.31
+ 224            67  20367    6/190/2567    53.13%      2.33
+ 225           179  20144    6/194/2605    53.51%      2.37
+ 226            76  20068    6/194/2605    53.66%      2.39
+ 227             9  20059    6/194/2633    53.70%      2.41
+ 228             3  20015    6/196/2647    53.70%      2.44
+ 229            47  19965    6/198/2656    53.80%      2.45
+ 230             4  19957    6/199/2707    53.83%      2.49
+ 231            15  19942    6/199/2716    53.87%      2.50
+ Warning: Fast sequential simulation required 10 passes to stabilize. (M383)
+ 232           296  19646    6/199/2752    54.48%      2.53
+ Warning: Fast sequential simulation required 10 passes to stabilize. (M383)
+ 233             1  19637    6/203/2812    54.48%      2.57
+ 234            24  19573    7/211/2824    54.53%      2.59
+ 235            54  19519    7/211/2824    54.64%      2.60
+ 236            17  19502    7/211/2824    54.68%      2.60
+ 237             1  19501    7/211/2824    54.68%      2.61
+ 238             8  19493    7/211/2855    54.74%      2.64
+ 239             3  19433    7/228/2980    54.74%      2.70
+ 240            13  19418    7/230/3007    54.77%      2.72
+ 241             8  19410    7/230/3007    54.78%      2.73
+ 242           109  19269    7/237/3085    55.01%      2.78
+ 243             3  19257    7/241/3158    55.02%      2.81
+ Warning: Fast sequential simulation required 10 passes to stabilize. (M383)
+ 244            18  19230    7/242/3203    55.05%      2.84
+ 245             6  19224    7/242/3205    55.07%      2.85
+ 246            33  19191    7/242/3205    55.13%      2.86
+ 247             1  19190    7/242/3206    55.14%      2.87
+ 248             6  19134    7/255/3268    55.15%      2.91
+ 249             3  19131    7/255/3268    55.15%      2.92
+ 250             7  19124    7/255/3285    55.18%      2.94
+ 251            13  19111    7/255/3285    55.21%      2.96
+ 252            12  19091    7/257/3331    55.25%      2.99
+ 253            46  19045    7/257/3381    55.34%      3.02
+ 254             7  18992    7/267/3417    55.35%      3.05
+ 255             7  18985    7/267/3417    55.36%      3.06
+ 256             6  18927    7/283/3514    55.38%      3.11
+ 257             3  18924    7/283/3514    55.38%      3.12
+ 258             4  18920    7/283/3518    55.39%      3.13
+ 259            10  18910    7/283/3520    55.42%      3.14
+ 260            80  18826    7/285/3575    55.58%      3.17
+ 261            61  18762    7/288/3604    55.70%      3.20
+ 262            85  18677    7/288/3646    55.88%      3.23
+ 263             5  18672    7/288/3647    55.89%      3.24
+ 264             5  18667    7/288/3647    55.90%      3.25
+ 265             2  18665    7/288/3652    55.90%      3.26
+ 266            16  18645    7/289/3653    55.94%      3.27
+ 267             6  18639    7/289/3653    55.95%      3.28
+ 268             4  18634    7/290/3678    55.96%      3.30
+ Warning: Fast sequential simulation required 10 passes to stabilize. (M383)
+ 269            25  18609    7/290/3691    56.03%      3.33
+ 270            14  18557    7/298/3726    56.06%      3.35
+ 271            30  18527    7/298/3726    56.13%      3.36
+ 272            24  18501    8/298/3731    56.18%      3.37
+ 273             4  18417    8/316/3786    56.19%      3.40
+ 274             5  18409    9/317/3813    56.20%      3.42
+ 275             3  18373   10/329/3909    56.22%      3.47
+ 276             5  18368   10/329/3909    56.23%      3.48
+ 277             7  18361   10/329/3912    56.24%      3.49
+ 278             3  18358   10/329/3912    56.25%      3.50
+ 279             3  18355   10/329/3913    56.26%      3.51
+ 280             6  18345   10/330/3920    56.27%      3.52
+ 281            11  18334   10/330/3944    56.30%      3.54
+ 282             7  18327   10/330/3944    56.30%      3.55
+ 283            27  18287   10/334/4067    56.34%      3.60
+ 284             2  18254   12/339/4186    56.36%      3.65
+ 285             1  18120   47/376/5172    56.43%      4.06
+ 286             1  18119   47/376/5172    56.44%      4.07
+ 287             1  18093   47/382/5176    56.44%      4.08
+ 
+ ------------------------------------------------------------
+ Begin Full-Sequential ATPG for 21539 uncollapsed faults ...
+  --- abort limit : 10 seconds, NO BACKTRACK LIMIT
+ ------------------------------------------------------------
+ #patterns  #faults        #ATPG faults  test       process  
+ stored     detect/active  red/au/abort  coverage   CPU time 
+ ---------  -------------  ------------  --------  ----------
+ 288              27  21511         0/1/1     56.57%        20.84
+ 288               0  21480       0/10/30     56.57%       632.63  ( 10:32.63 )
+ 289              57  21423       0/10/33     56.72%       705.01  ( 11:45.01 )
+ 290             218  21197       1/12/44     57.16%       939.86  ( 15:39.86 )
+ 291             134  21028       1/22/65     57.43%      1393.92  ( 23:13.92 )
+ 292              55  20962       1/26/69     57.54%      1504.82  ( 25:04.82 )
+ 
+ MAX total CPU time reached : timeUsed = 30:14.24, MAX = 30:00.00 ... Sequential Test Generation terminated
+ 292               0  20948       1/29/84     57.54%      1814.24  ( 30:14.24 )
+ 
+     Uncollapsed Stuck Fault Summary Report
+ -----------------------------------------------
+ fault class                     code   #faults
+ ------------------------------  ----  ---------
+ Detected                         DT      26677
+ Possibly detected                PT       1562
+ Undetectable                     UD       1167
+ ATPG untestable                  AU         90
+ Not detected                     ND      19392
+ -----------------------------------------------
+ total faults                             48888
+ test coverage                            57.54%
+ -----------------------------------------------
+            Pattern Summary Report
+ -----------------------------------------------
+ #internal patterns                         292
+     #basic_scan patterns                   133
+     #fast_sequential patterns              154
+     #full_sequential patterns                5
+ -----------------------------------------------
+set t1 [clock milliseconds]
+1795707785624
+echo "WALL_CLOCK_ATPG_SECONDS [format %.2f [expr {($t1 - $t0) / 1000.0}]]"
+WALL_CLOCK_ATPG_SECONDS 1820.57
+catch {report_summaries}
+     Uncollapsed Stuck Fault Summary Report
+ -----------------------------------------------
+ fault class                     code   #faults
+ ------------------------------  ----  ---------
+ Detected                         DT      26677
+ Possibly detected                PT       1562
+ Undetectable                     UD       1167
+ ATPG untestable                  AU         90
+ Not detected                     ND      19392
+ -----------------------------------------------
+ total faults                             48888
+ test coverage                            57.54%
+ -----------------------------------------------
+            Pattern Summary Report
+ -----------------------------------------------
+ #internal patterns                         292
+     #basic_scan patterns                   133
+     #fast_sequential patterns              154
+     #full_sequential patterns                5
+ -----------------------------------------------
+0
+catch {report_summaries cpu_usage}
+            CPU Usage Summary Report
+ -----------------------------------------------
+ Read netlist CPU time                     0.01
+ Model build CPU time                      0.04
+ DRC CPU time                              0.01
+ ATPG CPU time                          1818.34
+ Pattern compression CPU time              0.00
+ Fault Sim CPU time                        0.00
+ Good Sim CPU time                         0.00
+ Diagnosis CPU time                        0.00
+ Analyses CPU time                         0.00
+ Write pattern CPU time                    0.00
+ Total session CPU time                 1818.43
+ -----------------------------------------------
+0
+catch {report_patterns -summary}
+            Pattern Summary Report
+ -----------------------------------------------
+ #internal patterns                         292
+     #basic_scan patterns                   133
+     #fast_sequential patterns              154
+     #full_sequential patterns                5
+ -----------------------------------------------
+0
+write_patterns ../patterns/p4A.stil -format stil -replace
+ Patterns written reference 2863 V statements, generating 49450 test cycles
+ End writing file 'p4A.stil' with 292 patterns, File_size = 311205, CPU_time = 0.0 sec.
+write_faults ../results/part4/p4A_faults_all.txt -all -replace
+ Write faults completed: 48888 faults were written into file "../results/part4/p4A_faults_all.txt".
+exit -force

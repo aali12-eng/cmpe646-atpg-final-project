@@ -1,0 +1,4 @@
+../patterns/p1_rand30.stil: 29 random patterns, non-scan, 80 PIs (constrained none, clocks ['CK']), seed 130
+wrote p1_rand30.tcl
+2026-11-28 13:01:34 start p1_rand30
+2026-11-28 14:03:10 done  p1_rand30 (exit 0)

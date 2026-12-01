@@ -1,0 +1,4 @@
+../patterns/p1_rand50.stil: 49 random patterns, non-scan, 80 PIs (constrained none, clocks ['CK']), seed 150
+wrote p1_rand50.tcl
+2026-11-28 13:01:34 start p1_rand50
+2026-11-28 14:03:27 done  p1_rand50 (exit 0)
