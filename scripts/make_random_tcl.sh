@@ -55,7 +55,7 @@ catch {write_faults ../results/$dir/${tag}_undetected_UD.txt -class UD -replace}
 # ---- section c: ATPG only for the faults the random patterns missed
 set_patterns -internal
 T
-[ $seq = 1 ] && echo "set_atpg -full_seq_atpg -full_seq_time {10 3600}"
+[ $seq = 1 ] && echo "set_atpg -full_seq_atpg -full_seq_time {10 1000000}"
 cat <<T
 echo "=== SECTION_C_FAULTS_CONSIDERED"
 catch {report_summaries faults}

@@ -12,7 +12,7 @@ catch {report_scan_chains}
 set_faults -model stuck
 add_faults -all
 report_summaries faults
-set_atpg -capture_cycles 10 -full_seq_atpg -full_seq_time {10 1800}   ;# sequential ATPG for the non-scan cells
+set_atpg -capture_cycles 10 -full_seq_atpg -full_seq_time {10 1000000}   ;# sequential ATPG for the non-scan cells
 set t0 [clock milliseconds]
 run_atpg
 set t1 [clock milliseconds]

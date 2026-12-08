@@ -6,7 +6,7 @@ run_drc
 set_faults -model stuck
 add_faults -all
 report_summaries faults
-set_atpg -full_seq_atpg -full_seq_time {10 3600}
+set_atpg -full_seq_atpg -full_seq_time {10 1000000}   ;# 10 s per fault, no practical total limit (~11.5 days)
 report_settings atpg
 set t0 [clock seconds]
 run_atpg

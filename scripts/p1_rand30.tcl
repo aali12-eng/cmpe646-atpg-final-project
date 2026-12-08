@@ -26,7 +26,7 @@ catch {write_faults ../results/part1/p1_rand30_undetected_UD.txt -class UD -repl
 
 # ---- section c: ATPG only for the faults the random patterns missed
 set_patterns -internal
-set_atpg -full_seq_atpg -full_seq_time {10 3600}
+set_atpg -full_seq_atpg -full_seq_time {10 1000000}
 echo "=== SECTION_C_FAULTS_CONSIDERED"
 catch {report_summaries faults}
 set t0 [clock milliseconds]
